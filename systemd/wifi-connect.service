@@ -1,0 +1,25 @@
+[Unit]
+Description=WiFi Connect (dealer-facing hotspot fallback for WiFi setup)
+# network-online.target (not just network.target) - gives NetworkManager a
+# genuine chance to bring up Ethernet or reconnect a known WiFi profile
+# first. Confirmed on real hardware: with only network.target, this
+# service raced ahead of NetworkManager's own reconnect on every boot and
+# won, seizing the WiFi radio before a perfectly good known network could
+# ever reconnect - the unit appeared to "forget" its WiFi on every reboot.
+After=network-online.target
+Wants=network-online.target
+# Only meant to catch the "no known network at all" case (e.g. a fresh
+# unit at a dealer site with no Ethernet). Waiting for network-online
+# alone isn't sufficient though - wifi-connect itself does NOT check for
+# existing connectivity before seizing the radio (confirmed on real
+# hardware), so escea-wifi-connect-if-needed.sh does that check explicitly
+# right before ever invoking the real binary.
+ConditionPathExists=!/etc/escea-kiosk/skip-wifi-connect
+
+[Service]
+ExecStart=/usr/local/sbin/escea-wifi-connect-if-needed.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

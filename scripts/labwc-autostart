@@ -1,0 +1,36 @@
+# Replaces the SYSTEM-WIDE /etc/xdg/labwc/autostart directly (this is the
+# real file confirmed on real hardware to contain, by default:
+# pcmanfm-pi, wf-panel-pi, kanshi, lxsession-xdg-autostart). A per-user
+# ~/.config/labwc/autostart override was tried first and did NOT take
+# effect on this image/build, so editing the file labwc is definitely
+# already reading removes any ambiguity about which one wins.
+#
+# Keeps kanshi (display config) and lxsession-xdg-autostart (processes
+# ~/.config/autostart/*.desktop, including our own kiosk.desktop ->
+# launch-kiosk.sh).
+#
+# swaybg paints a plain solid black background immediately, before
+# Chromium has had a chance to launch, so that gap is a clean black
+# screen instead of whatever labwc's own undefined default background
+# happens to be. It does exactly one thing (paint a solid color) with no
+# file-manager/desktop-icon baggage.
+swaybg -c 000000 &
+/usr/bin/kanshi &
+
+# pcmanfm-pi (desktop wallpaper/icons) and wf-panel-pi (taskbar) are still
+# started every boot - they are NOT dropped - but deliberately delayed
+# behind Chromium instead. Starting them immediately, in parallel with
+# swaybg, is what originally caused a visible flash of the normal desktop
+# (wallpaper + taskbar) before Chromium appeared - confirmed on real
+# hardware. Starting them 12s in causes them to load into a Chromium
+# window that already fully covers the screen, so the flash is gone, but
+# the normal desktop still exists underneath, running the whole time -
+# Alt+Tab, minimizing Chromium, or an SSH-triggered relaunch that closes
+# Chromium will drop straight onto a working taskbar/wallpaper for
+# troubleshooting, with no extra command needed to bring it up. 12s gives
+# comfortable margin over launch-kiosk.sh's own `sleep 2` plus Chromium's
+# real-world startup time on a Pi 5; adjust if boots are consistently
+# slower/faster than that on your hardware.
+( sleep 12; /usr/bin/pcmanfm-pi --desktop & /usr/bin/wf-panel-pi & ) &
+
+/usr/bin/lxsession-xdg-autostart

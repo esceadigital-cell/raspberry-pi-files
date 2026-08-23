@@ -1,0 +1,53 @@
+[Unit]
+Description=Escea kiosk: run check-in on boot and nightly at 3am
+
+[Timer]
+# Staggered retry points after boot, not a single OnBootSec=0 shot.
+# Root-caused on real hardware: after a real reboot with a slow WiFi
+# reconnect (weak signal, DHCP lease renewal, association retries taking
+# several minutes), the single boot-time attempt could exhaust its whole
+# internal Restart= retry budget (see escea-checkin.service) within about a
+# minute of network-online.target finally being reached, then just give up
+# until the next OnCalendar run at 02:55 - so a unit could sit showing its
+# last-cached URL (often the "register" page, if that was the last URL that
+# ever loaded) for the rest of the day even though the backend had a real
+# assignment waiting the whole time, until someone noticed and manually ran
+# `systemctl start escea-checkin.service`. This was confirmed live: manually
+# triggering the service always worked instantly and correctly, proving the
+# script/backend/relaunch chain was never the problem - only the single
+# automatic boot-time attempt was unreliable.
+#
+# Multiple OnBootSec= lines are independent trigger points for the same
+# timer (they add, they don't overwrite each other) - this spreads fresh
+# check-in attempts across the first 30 minutes after boot so a slow
+# reconnect still gets picked up automatically, without waiting all the way
+# until the next scheduled nightly run. escea-checkin.service's own
+# After=network-online.target ordering still gates every one of these -
+# each trigger point just queues a run "if/when the network is actually
+# ready by then", it doesn't force one before it is.
+#
+# Trimmed to 3 points (was 6) once the real bug turned out to be
+# elsewhere (systemd killing the relaunch, not the timer missing its
+# window) - every device hitting the backend 6+ times per boot adds up
+# fleet-wide, and 3 spread points is still enough margin for a slow
+# reconnect without unnecessary extra requests.
+OnBootSec=30s
+OnBootSec=3min
+OnBootSec=30min
+# Nightly: fixed wall-clock time rather than "N hours since last run", so
+# it doesn't drift depending on when the unit happened to last boot.
+# Offset a few minutes before the 03:00 nightly reboot (escea-nightly-reboot
+# cron) purely so the two don't fire in the same instant - functionally
+# check-in doesn't depend on the reboot at all anymore.
+OnCalendar=*-*-* 02:55:00
+Persistent=true
+Unit=escea-checkin.service
+# systemd's default timer accuracy window is up to 60s (it batches timers
+# together to reduce wakeups) - confirmed on real hardware that this can
+# make OnBootSec=0 look like it silently failed to fire at all, when it
+# had actually just not been dispatched yet at the moment someone checked.
+# Removes that ambiguity entirely for every trigger point above.
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

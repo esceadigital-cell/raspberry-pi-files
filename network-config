@@ -1,0 +1,13 @@
+network:
+  version: 2
+  ethernets:
+    eth0:
+      dhcp4: true
+      dhcp6: true
+      optional: true
+  # Deliberately no wifis: section here. WiFi is never baked into the
+  # master image - wlan0 is left for WiFi Connect (via NetworkManager) to
+  # manage entirely, either at the bench (if you ever choose to use it
+  # there) or at the dealer's site via the hotspot flow. Phase G bench
+  # registration uses Ethernet instead, precisely so this file can stay
+  # this simple.

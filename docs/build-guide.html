@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escea Kiosk — Fleet Build Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0d;
+    --surface: #1a1a17;
+    --surface2: #222220;
+    --border: #2e2e2a;
+    --accent: #e87d3a;
+    --accent-dim: #a3572a;
+    --text: #e8e6e0;
+    --text-dim: #8a8880;
+    --text-muted: #555550;
+    --green: #6db88a;
+    --red: #d96b6b;
+    --blue: #6b9fd9;
+    --yellow: #d9c46b;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Playfair Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.7; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding: 48px 0 40px; background: linear-gradient(180deg, #161613 0%, var(--bg) 100%); }
+  .header-inner { max-width: 900px; margin: 0 auto; padding: 0 40px; display: flex; align-items: flex-start; gap: 24px; }
+  .logo-mark { width: 48px; height: 48px; background: var(--accent); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+  .logo-mark svg { width: 28px; height: 28px; fill: #fff; }
+  .header-text h1 { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: -0.01em; }
+  .header-text p { color: var(--text-dim); font-size: 0.9rem; margin-top: 6px; letter-spacing: 0.02em; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); margin-top: 10px; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 40px 80px; }
+  .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 40px; }
+  .overview-item { background: var(--surface); padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; }
+  .overview-label { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .overview-value { font-size: 0.95rem; color: var(--text); font-weight: 500; }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 56px; }
+  .toc h3 { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 12px; }
+  .toc ol { list-style: none; columns: 2; column-gap: 32px; }
+  .toc li { font-size: 0.82rem; margin-bottom: 6px; break-inside: avoid; }
+  .toc a { color: var(--text-dim); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .toc .letter { color: var(--accent); font-family: var(--mono); font-size: 0.72rem; margin-right: 4px; }
+  .phase { margin-bottom: 48px; scroll-margin-top: 20px; }
+  .phase-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .phase-num { font-family: var(--mono); font-size: 0.7rem; color: var(--accent); background: rgba(232, 125, 58, 0.1); border: 1px solid rgba(232, 125, 58, 0.25); border-radius: 4px; padding: 3px 8px; letter-spacing: 0.05em; flex-shrink: 0; }
+  .phase-title { font-family: var(--serif); font-size: 1.3rem; color: var(--text); font-weight: 700; }
+  .phase-desc { font-size: 0.85rem; color: var(--text-dim); margin-left: auto; text-align: right; max-width: 240px; line-height: 1.4; }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color 0.2s; }
+  .step:hover { border-color: #3e3e3a; }
+  .step-header { display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px; cursor: pointer; user-select: none; }
+  .step-num { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); min-width: 26px; padding-top: 2px; }
+  .step-title-wrap { flex: 1; }
+  .step-title { font-size: 0.95rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .step-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+  .step-toggle { color: var(--text-muted); font-size: 0.8rem; padding-top: 3px; transition: transform 0.2s; flex-shrink: 0; }
+  .step.open .step-toggle { transform: rotate(180deg); }
+  .step-body { display: none; padding: 0 20px 20px 62px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .step.open .step-body { display: block; }
+  .step-body p { font-size: 0.875rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.75; }
+  .step-body p:last-child { margin-bottom: 0; }
+  .code-block { background: #0a0a08; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 14px 16px; margin: 12px 0; font-family: var(--mono); font-size: 0.78rem; color: #c8c6c0; white-space: pre; overflow-x: auto; line-height: 1.7; }
+  .code-inline { font-family: var(--mono); font-size: 0.8rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; color: var(--accent); }
+  .note { display: flex; gap: 10px; background: rgba(109, 184, 138, 0.07); border: 1px solid rgba(109, 184, 138, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #a8d4b8; line-height: 1.55; }
+  .note-icon { flex-shrink: 0; font-size: 1rem; }
+  .warn { display: flex; gap: 10px; background: rgba(217, 196, 107, 0.07); border: 1px solid rgba(217, 196, 107, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #c8b870; line-height: 1.55; }
+  .warn-icon { flex-shrink: 0; font-size: 1rem; }
+  .bug { display: flex; gap: 10px; background: rgba(217, 107, 107, 0.07); border: 1px solid rgba(217, 107, 107, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #d99a9a; line-height: 1.55; }
+  .bug-icon { flex-shrink: 0; font-size: 1rem; }
+  .step-body ul, .step-body ol { padding-left: 18px; font-size: 0.875rem; color: var(--text-dim); margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+  .step-body li strong { color: var(--text); font-weight: 500; }
+  .checklist { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 28px; margin-top: 48px; }
+  .checklist h3 { font-family: var(--serif); font-size: 1.1rem; margin-bottom: 16px; color: var(--text); }
+  .checklist-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; color: var(--text-dim); cursor: pointer; transition: color 0.15s; }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item.checked { color: var(--text-muted); text-decoration: line-through; }
+  .check-box { width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 3px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .checklist-item.checked .check-box { background: var(--green); border-color: var(--green); color: #fff; font-size: 0.7rem; }
+  .bugbox { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 28px; margin-top: 24px; }
+  .bugbox h3 { font-family: var(--serif); font-size: 1.1rem; margin-bottom: 6px; color: var(--text); }
+  .bugbox .bugbox-sub { font-size: 0.85rem; color: var(--text-dim); margin-bottom: 18px; }
+  .bugitem { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .bugitem:last-child { border-bottom: none; padding-bottom: 0; }
+  .bugitem-title { font-size: 0.88rem; font-weight: 500; color: var(--red); margin-bottom: 4px; }
+  .bugitem-fix { font-size: 0.82rem; color: var(--text-dim); line-height: 1.6; }
+  footer { border-top: 1px solid var(--border); padding: 32px 40px; max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted); }
+  footer span { font-family: var(--mono); }
+  @media (max-width: 600px) {
+    .header-inner, main, footer { padding-left: 20px; padding-right: 20px; }
+    .overview { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .phase-desc { display: none; }
+    .step-body { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Escea Kiosk Fleet Build Guide</h1>
+      <p>Raspberry Pi 5 — cloud-init master image, cloned to every unit</p>
+      <div class="badge">Internal Use Only · v3.0 — Full Detail</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="overview">
+    <div class="overview-item">
+      <span class="overview-label">Hardware</span>
+      <span class="overview-value">Raspberry Pi 5</span>
+    </div>
+    <div class="overview-item">
+      <span class="overview-label">Build Method</span>
+      <span class="overview-value">cloud-init + assemble.py kit</span>
+    </div>
+    <div class="overview-item">
+      <span class="overview-label">What You Need</span>
+      <span class="overview-value">Pi 5 ×2, SD cards, build PC</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><span class="letter">A</span><a href="#phase-a">The Kit &amp; Core Design</a></li>
+      <li><span class="letter">B</span><a href="#phase-b">Prepare the Kit for a Build</a></li>
+      <li><span class="letter">C</span><a href="#phase-c">Kiosk Display, Autostart &amp; Boot</a></li>
+      <li><span class="letter">D</span><a href="#phase-d">Identity: escea-personalize.sh</a></li>
+      <li><span class="letter">E</span><a href="#phase-e">Check-In &amp; URL Delivery</a></li>
+      <li><span class="letter">F</span><a href="#phase-f">Dealer WiFi Fallback</a></li>
+      <li><span class="letter">G</span><a href="#phase-g">Nightly Hygiene Reboot</a></li>
+      <li><span class="letter">H</span><a href="#phase-h">Build the Master Image</a></li>
+      <li><span class="letter">I</span><a href="#phase-i">Validate: Two-Card Pilot Test</a></li>
+      <li><span class="letter">J</span><a href="#phase-j">Clone to Production Units</a></li>
+      <li><span class="letter">K</span><a href="#phase-k">Bench-Testing Toolkit</a></li>
+      <li><span class="letter">L</span><a href="#phase-l">What Ships to the Dealer</a></li>
+      <li><span class="letter">M</span><a href="#phase-m">Bench Registration &amp; Final QA</a></li>
+    </ol>
+  </div>
+
+  <!-- PHASE A -->
+  <div class="phase" id="phase-a">
+    <div class="phase-header">
+      <span class="phase-num">PHASE A</span>
+      <span class="phase-title">The Kit &amp; Core Design</span>
+      <span class="phase-desc">Read this before touching anything — it explains why every later step exists</span>
+    </div>
+    <div class="steps">
+
+      <div class="step open" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">01</span>
+          <div class="step-title-wrap">
+            <div class="step-title">One master image, identity derived per unit</div>
+            <div class="step-subtitle">The single design decision everything else depends on</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>One golden SD card image is built once and never booted. It gets cloned onto every physical unit in the fleet. What makes that safe is that nothing unit-specific is baked into the image itself — hostname, SSH host keys, and machine-id are all deliberately left generic, and get derived fresh from each unit's own hardware serial number the first time it actually boots on real hardware.</p>
+          <p>That's the whole trick. Skip it, and you'd need a unique image per device, which doesn't scale past a handful of units.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">02</span>
+          <div class="step-title-wrap">
+            <div class="step-title">How a unit decides what to show</div>
+            <div class="step-subtitle">Serial number → backend lookup → cached URL → Chromium</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Once personalized, each unit asks a backend server "what URL should I show?", using its hardware serial as the lookup key. The backend always returns HTTP 200 — either the dealer's assigned website (registered serial) or a "pick a retailer" registration page (unregistered serial). There's no error case for "unregistered"; it just hands back a different URL.</p>
+          <p>The unit displays whatever comes back, full-screen, in a locked-down Chromium kiosk session — no visible desktop, no taskbar, no way for anyone at a dealer's site to accidentally exit into a normal computer.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">03</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Kit layout, and why assemble.py exists</div>
+            <div class="step-subtitle">Never hand-edit the generated user-data file</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Cloud-init (what Raspberry Pi Imager uses under the hood) expects one big <code class="code-inline">user-data</code> YAML file, with every script's contents embedded inline as indented text blocks. Hand-typing that — especially getting the indentation of an embedded shell script exactly right inside a YAML block scalar — is exactly the kind of thing that silently breaks in a way that's hard to catch in review.</p>
+          <p>Instead, every real script and systemd unit lives as its own plain, readable, independently-shellcheckable file inside <code class="code-inline">scripts/</code>, <code class="code-inline">systemd/</code>, and <code class="code-inline">cron/</code>. <code class="code-inline">assemble.py</code> reads each one and stitches them into <code class="code-inline">user-data</code> with correct YAML formatting automatically.</p>
+          <div class="warn"><span class="warn-icon">⚠</span> Never hand-edit <code class="code-inline">user-data</code> directly. Edit the source file, then re-run <code class="code-inline">python3 assemble.py</code>. If the two ever disagree, the source file is the one to trust.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE B -->
+  <div class="phase" id="phase-b">
+    <div class="phase-header">
+      <span class="phase-num">PHASE B</span>
+      <span class="phase-title">Prepare the Kit for a Build</span>
+      <span class="phase-desc">Done on your build PC, before writing any card</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">04</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Set the real password hash</div>
+            <div class="step-subtitle">assemble.py will not warn you if you skip this</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Generate a real hash and paste it over <code class="code-inline">PASSWD_HASH_PLACEHOLDER</code> near the top of <code class="code-inline">assemble.py</code>:</p>
+          <div class="code-block">mkpasswd -m yescrypt 'your-password'
+# or: openssl passwd -6</div>
+          <div class="warn"><span class="warn-icon">⚠</span> Skip this and every unit ships with a login that doesn't work — there's no build-time check that catches it.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">05</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Confirm the backend base URL</div>
+            <div class="step-subtitle">ESCEA_BACKEND_BASE_URL in escea-checkin.sh</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Defaults to the deployed test instance, <code class="code-inline">https://kiosk-backend-test.onrender.com</code>. Double-check Render's own dashboard environment variables (not the local <code class="code-inline">.env</code>, which is <code class="code-inline">.gitignore</code>'d and likely never reaches Render at all) have <code class="code-inline">BASE_URL</code> set to that same public address.</p>
+          <div class="bug"><span class="bug-icon">✕</span> If Render is still serving <code class="code-inline">BASE_URL=http://localhost:3000</code> internally, every <code class="code-inline">/register</code> link the backend generates points at a URL that doesn't exist from a Pi's perspective — silently breaking the whole registration flow. This has to be checked in Render's actual config, not from source code alone.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">06</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Confirm the admin login and retailers.json</div>
+            <div class="step-subtitle">/register and /api/devices now require being logged in</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>The backend added a session-based login (<code class="code-inline">ADMIN_USERNAME</code>/<code class="code-inline">ADMIN_PASSWORD_HASH</code> in its own <code class="code-inline">.env</code>, checked with bcrypt). Both <code class="code-inline">GET</code>/<code class="code-inline">POST /register</code> and <code class="code-inline">GET /api/devices</code> require a valid session (8-hour cookie) — this closed an earlier gap where anyone who found a unit's serial could re-register it to a different retailer with no login at all.</p>
+          <p><code class="code-inline">GET /api/config/&lt;serial&gt;</code> — what every kiosk calls constantly — stays unauthenticated. It has to: a kiosk in the field has no way to log in.</p>
+          <p>Make sure <code class="code-inline">retailers.json</code> on the backend already lists every dealer you'll be assigning before units reach the bench — there's currently no add-a-retailer UI, just the JSON file.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">07</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Run the build script</div>
+            <div class="step-subtitle">Regenerates user-data from every source file</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">python3 assemble.py</div>
+          <p>Writes <code class="code-inline">user-data</code> alongside the kit's source files. Re-run this every single time you change a script, systemd unit, or cron file — regenerating is instant, so there's no reason to ever assemble by hand.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE C -->
+  <div class="phase" id="phase-c">
+    <div class="phase-header">
+      <span class="phase-num">PHASE C</span>
+      <span class="phase-title">Kiosk Display, Autostart &amp; Boot</span>
+      <span class="phase-desc">Everything that decides what appears on screen, and when</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">08</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Autologin — the piece the original setup was missing</div>
+            <div class="step-subtitle">/etc/lightdm/lightdm.conf.d/50-escea-kiosk.conf</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>A drop-in config, not an edit to the stock file — avoids clobbering whatever else ships in <code class="code-inline">lightdm.conf</code> across OS versions:</p>
+          <div class="code-block">[Seat:*]
+autologin-user=escea
+autologin-user-timeout=0
+xserver-command=X -s 0 -dpms</div>
+          <div class="bug"><span class="bug-icon">✕</span> Without <code class="code-inline">autologin-user</code>, the Pi boots to a login prompt and no desktop session — and therefore no kiosk autostart — ever runs. This is exactly what the original hand-written setup guide was missing.</div>
+          <p>Some Raspberry Pi OS releases need this reinforced via <code class="code-inline">raspi-config nonint do_boot_behaviour B4</code> instead — verify empirically if autologin doesn't kick in on your specific build.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">09</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Screen blanking and DPMS, fully disabled</div>
+            <div class="step-subtitle">A showroom kiosk can never go dark</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p><code class="code-inline">xserver-command=X -s 0 -dpms</code> above handles the X server layer. <code class="code-inline">scripts/lxde-autostart</code> reinforces it at the session layer:</p>
+          <div class="code-block">@xset s off
+@xset -dpms
+@xset s noblank</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">10</span>
+          <div class="step-title-wrap">
+            <div class="step-title">launch-kiosk.sh — the actual Chromium launcher</div>
+            <div class="step-subtitle">Never calls the network itself; only reads the cache</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Run by the desktop session's own XDG autostart entry (<code class="code-inline">~/.config/autostart/kiosk.desktop</code>). Deliberately makes no network call — it only reads whatever URL is currently cached at <code class="code-inline">/etc/escea-kiosk/current-url</code> (falling back to a hardcoded default only on a genuinely first-ever boot with no cache yet). This keeps Chromium launching immediately without blocking on a network round-trip.</p>
+          <p>It waits <code class="code-inline">sleep 2</code> first — purely a buffer for the Wayland/labwc session itself to finish coming up before Chromium tries to draw into it (confirmed on real hardware that 2s is plenty; the original 10s just added needless delay to every boot).</p>
+          <p>The Chromium binary name is auto-detected (<code class="code-inline">chromium-browser</code> on older Buster/Bullseye images, <code class="code-inline">chromium</code> on newer Bookworm/Trixie ones) rather than hardcoded, since it's changed across Raspberry Pi OS releases.</p>
+          <p>Before every launch it clears Chromium's own stale <code class="code-inline">SingletonLock</code>/<code class="code-inline">SingletonCookie</code>/<code class="code-inline">SingletonSocket</code> files. Chromium only removes these on a clean exit, but kiosk units get power-cycled ungracefully all the time (a dealer unplugging it). Left behind, Chromium refuses to start at all on the next boot, believing another instance still has the profile open — even though nothing is actually running.</p>
+          <div class="code-block">exec "$CHROMIUM_BIN" --kiosk \
+  --noerrdialogs \
+  --disable-infobars \
+  --no-first-run \
+  --touch-events=enabled \
+  --disable-restore-session-state \
+  --overscroll-history-navigation=0 \
+  "$URL"</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">11</span>
+          <div class="step-title-wrap">
+            <div class="step-title">GNOME Keyring — disabled entirely for escea</div>
+            <div class="step-subtitle">Three independent activation paths, all closed</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Not needed on a single-purpose kiosk, and its interactive "unlock keyring" prompt would otherwise silently block an unattended boot — confirmed on real hardware after WiFi was configured once via the desktop's own network applet (which stores the password as a per-user secret, unlike <code class="code-inline">nmcli</code>/WiFi Connect which store it system-wide).</p>
+          <p>Three independent paths can each launch <code class="code-inline">gnome-keyring-daemon</code>, so all three are closed: XDG autostart (<code class="code-inline">.desktop</code> entries), systemd <code class="code-inline">--user</code> socket/service activation (this is what actually bypassed a plain autostart override during testing — autostart only stops the <em>first</em> way a thing can start, not socket activation), and D-Bus service activation.</p>
+          <div class="warn"><span class="warn-icon">⚠</span> Deliberately NOT <code class="code-inline">apt purge gnome-keyring</code> — a dry run on real hardware showed that also removes the Raspberry Pi Desktop metapackages, orphaning the entire desktop stack (labwc, the Chromium session, Plymouth) and putting it at risk from any future <code class="code-inline">apt autoremove</code>.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">12</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Quiet boot — hiding the splash and kernel text</div>
+            <div class="step-subtitle">Append-only edits to cmdline.txt and config.txt</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>A plain black screen during early boot instead of Pi branding or scrolling kernel text, before Chromium takes over. Deliberately the standard/safe version of this rather than a custom Plymouth theme — a from-scratch theme needs its own dedicated testing pass, and getting it wrong risks a unit stuck on a black screen at boot, a bad failure mode to ship to dealers.</p>
+          <p>Only ever <strong>appends</strong> to the existing files, never overwrites — <code class="code-inline">cmdline.txt</code> in particular is a single line already containing this image's real <code class="code-inline">root=</code>/<code class="code-inline">console=</code>/<code class="code-inline">rootwait</code> values, and blowing that away breaks boot entirely. Guarded with <code class="code-inline">grep -q</code> so re-running cloud-init never duplicates the same options.</p>
+          <div class="code-block"># disable_splash=1 in config.txt — turns off the rainbow splash
+# quiet loglevel=3 logo.nologo vt.global_cursor_default=0 in cmdline.txt
+# — suppresses scrolling kernel text and the blinking cursor</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">13</span>
+          <div class="step-title-wrap">
+            <div class="step-title">The black-screen fix — no wallpaper/taskbar flash</div>
+            <div class="step-subtitle">/etc/xdg/labwc/autostart, replaced system-wide</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Confirmed on real hardware: labwc's stock autostart starts <code class="code-inline">pcmanfm-pi</code> (wallpaper/icons) and <code class="code-inline">wf-panel-pi</code> (taskbar) immediately at session start, which flashes the normal desktop on screen for a second or two before Chromium launches — not a great first impression on a kiosk.</p>
+          <div class="bug"><span class="bug-icon">✕</span> A per-user <code class="code-inline">~/.config/labwc/autostart</code> override was tried first and did <strong>not</strong> take effect on this build — confirmed by direct testing, contrary to what labwc's general docs might suggest. Editing the system-wide <code class="code-inline">/etc/xdg/labwc/autostart</code> directly is what actually works.</p>
+          <div class="code-block">swaybg -c 000000 &
+/usr/bin/kanshi &
+( sleep 12; /usr/bin/pcmanfm-pi --desktop & /usr/bin/wf-panel-pi & ) &
+/usr/bin/lxsession-xdg-autostart</div>
+          <p><code class="code-inline">swaybg</code> paints a plain solid black background the instant the session starts — chosen specifically because it does exactly one thing, unlike <code class="code-inline">pcmanfm-pi</code> which also manages desktop icons/file browsing.</p>
+          <p><code class="code-inline">pcmanfm-pi</code> and <code class="code-inline">wf-panel-pi</code> are <strong>not removed</strong> — they're delayed 12 seconds, by which point Chromium is already fullscreen on top of them. Clean black boot, zero flash, but a fully working desktop is still running underneath the whole time.</p>
+          <div class="note"><span class="note-icon">✓</span> This is deliberately useful later: minimizing or force-closing Chromium (or SSH-triggering a relaunch that closes it) drops straight onto a working taskbar and wallpaper for troubleshooting, with no extra command needed to bring it up.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE D -->
+  <div class="phase" id="phase-d">
+    <div class="phase-header">
+      <span class="phase-num">PHASE D</span>
+      <span class="phase-title">Identity: escea-personalize.sh</span>
+      <span class="phase-desc">Runs every boot, does real work only once per physical unit</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">14</span>
+          <div class="step-title-wrap">
+            <div class="step-title">What personalization actually does</div>
+            <div class="step-subtitle">Gated on comparing hardware serial to a marker file</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Reads the Pi's hardware serial (device tree, with a <code class="code-inline">/proc/cpuinfo</code> fallback) and compares it to <code class="code-inline">/etc/escea-serial-marker</code>. If they already match, it exits immediately having done nothing — this is what makes it safe to run on every single boot forever.</p>
+          <p>On a genuine mismatch (a real first boot, or the same SD card moved to different hardware), it runs the full sequence:</p>
+          <ol>
+            <li><strong>Hostname</strong> → <code class="code-inline">escea-kiosk-&lt;serial&gt;</code>, plus the <code class="code-inline">/etc/hosts</code> 127.0.1.1 line updated explicitly</li>
+            <li><strong>machine-id</strong> force-regenerated, even though cloud-init should already handle this — cheap insurance against a golden image shipping fixed keys</li>
+            <li><strong>SSH host keys</strong> wiped and regenerated (<code class="code-inline">ssh-keygen -A</code>)</li>
+            <li><strong>avahi-daemon</strong> restarted so the new hostname is discoverable over mDNS immediately</li>
+            <li><strong>Marker file</strong> rewritten with the new serial</li>
+            <li><strong>Immediate check-in</strong> kicked off, so a bench tech doesn't wait for the timer's first scheduled run</li>
+          </ol>
+          <p>Deliberately does <strong>not</strong> reboot the unit — hostname, SSH keys, and machine-id changes all take effect for new connections/sessions without one, keeping first boot fast on the bench.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">15</span>
+          <div class="step-title-wrap">
+            <div class="step-title">The deadlock bug, and why --no-block is not optional</div>
+            <div class="step-subtitle">Found on real hardware, the first time a used card moved units</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p><code class="code-inline">escea-checkin.service</code> has <code class="code-inline">After=escea-personalize.service</code> in its own unit file — systemd won't start it until personalize is marked fully active, which only happens once the personalize script itself exits.</p>
+          <div class="bug"><span class="bug-icon">✕</span> Calling a <em>blocking</em> <code class="code-inline">systemctl start escea-checkin.service</code> from inside the personalize script therefore waits for a job that can't be scheduled until the caller returns — which can't return until that call finishes. A genuine deadlock. It went unnoticed for a long time because almost every test hit the "already personalized" early-exit instead; it only surfaced the first time a used SD card was genuinely moved to different hardware.</div>
+          <div class="code-block">systemctl start --no-block escea-checkin.service || true</div>
+          <p><code class="code-inline">--no-block</code> queues the job instead of waiting on it. The <code class="code-inline">After=</code> ordering still guarantees it actually runs once personalization is done — nothing about correctness is lost, only the blocking wait.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE E -->
+  <div class="phase" id="phase-e">
+    <div class="phase-header">
+      <span class="phase-num">PHASE E</span>
+      <span class="phase-title">Check-In &amp; URL Delivery</span>
+      <span class="phase-desc">How a unit finds out (and keeps finding out) what to show</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">16</span>
+          <div class="step-title-wrap">
+            <div class="step-title">escea-checkin.sh — only ever caches a URL that works</div>
+            <div class="step-subtitle">GET /api/config/&lt;serial&gt;, verified before it's trusted</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Asks the backend what URL this serial should show. Crucially, it only ever overwrites the local cache (<code class="code-inline">/etc/escea-kiosk/current-url</code>) <strong>after independently confirming the new URL actually loads</strong> — a retailer's site being briefly down, or a bad URL somewhere in the backend's data, can't break what's currently on screen.</p>
+          <p>If the backend can't be reached at all, the cache is left untouched and the script exits non-zero, letting systemd's <code class="code-inline">Restart=on-failure</code> retry a few times in quick succession. If the URL genuinely changed and passed the reachability check, it also force-relaunches the kiosk browser immediately rather than waiting for the next reboot.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">17</span>
+          <div class="step-title-wrap">
+            <div class="step-title">The relaunch fix — DISPLAY and WAYLAND_DISPLAY</div>
+            <div class="step-subtitle">A root-triggered relaunch has no session to inherit from</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>This Raspberry Pi OS Chromium build defaults to the X11/XWayland Ozone platform (needs <code class="code-inline">$DISPLAY</code>) even though labwc is a Wayland compositor — confirmed via the exact error <code class="code-inline">Missing X server or $DISPLAY</code>. A normal boot-time Chromium launch inherits this automatically from its real session; a relaunch triggered from a root-owned systemd service has no such session.</p>
+          <div class="code-block">sudo -n -u escea \
+  XDG_RUNTIME_DIR="/run/user/${escea_uid}" \
+  WAYLAND_DISPLAY="wayland-0" \
+  DISPLAY=":0" \
+  bash /home/escea/launch-kiosk.sh >>/var/log/escea-kiosk-relaunch.log 2>&1 &</div>
+          <p>Output goes to a real log file, not <code class="code-inline">/dev/null</code> — so a future failure here is visible instead of silent.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">18</span>
+          <div class="step-title-wrap">
+            <div class="step-title">escea-checkin.timer — staggered, not a single shot</div>
+            <div class="step-subtitle">30 seconds, 3 minutes, and 30 minutes after every boot</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Root-caused on real hardware: after a real reboot with a slow WiFi reconnect (weak signal, DHCP renewal, association retries), a single boot-time attempt could exhaust its entire retry budget within about a minute of network-online being reached, then give up until the next scheduled nightly run — leaving a unit showing its stale cached URL for the rest of the day even though the backend had the right answer the whole time.</p>
+          <div class="code-block">OnBootSec=30s
+OnBootSec=3min
+OnBootSec=30min
+OnCalendar=*-*-* 02:55:00
+Persistent=true
+AccuracySec=1s</div>
+          <p>Multiple <code class="code-inline">OnBootSec=</code> lines are independent trigger points that add, not overwrite. Trimmed to 3 points from an earlier 6 once the real bug turned out to be elsewhere (systemd killing the relaunch, not the timer missing its window) — every device hitting the backend 6+ times a boot adds up fleet-wide.</p>
+          <p><code class="code-inline">AccuracySec=1s</code> overrides systemd's default ~60-second timer batching, which otherwise made an immediate boot-time check-in look like it had silently failed to fire when it just hadn't been dispatched yet.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">19</span>
+          <div class="step-title-wrap">
+            <div class="step-title">escea-checkin.service — KillMode=process</div>
+            <div class="step-subtitle">The one line that stops Chromium closing itself</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Because the service intentionally backgrounds the kiosk-relaunch process so it survives past the check-in script's own exit, systemd's <strong>default</strong> <code class="code-inline">KillMode=control-group</code> kills every process in the whole cgroup — including that backgrounded relaunch, and the Chromium it had just launched — the instant the short <code class="code-inline">Type=oneshot</code> ExecStart finishes.</p>
+          <div class="bug"><span class="bug-icon">✕</span> This looked exactly like "Chromium randomly closes itself a few seconds after a URL change," with no error anywhere — ruled out power/undervoltage first (<code class="code-inline">vcgencmd get_throttled</code> came back clean) before finding the real cause.</div>
+          <div class="code-block">[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/escea-checkin.sh
+TimeoutStartSec=30
+Restart=on-failure
+RestartSec=10s
+KillMode=process</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE F -->
+  <div class="phase" id="phase-f">
+    <div class="phase-header">
+      <span class="phase-num">PHASE F</span>
+      <span class="phase-title">Dealer WiFi Fallback</span>
+      <span class="phase-desc">WiFi Connect — a hotspot only when genuinely needed</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">20</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Installing the right binary</div>
+            <div class="step-subtitle">linux-aarch64, fetched directly from GitHub releases</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Installed directly from balena's GitHub release assets, not via its own <code class="code-inline">raspbian-install.sh</code> script or an apt repo. <code class="code-inline">packages.balena.io</code> has no apt repo for this package at all — that attempt failed silently (GPG fetch returned "no valid OpenPGP data", the service then crash-looped forever with no hotspot ever appearing).</p>
+          <div class="bug"><span class="bug-icon">✕</span> Switching to the official install script uncovered a second bug: its own binary-selection logic only pattern-matches the 32-bit ARM (<code class="code-inline">armhf</code>) release asset, which can't execute at all on the 64-bit-only Pi 5 OS image ("cannot execute: required file not found"). The fix is fetching the <code class="code-inline">linux-aarch64</code> asset explicitly rather than trusting the installer's own selection.</div>
+          <p>NetworkManager is already this image's active network stack (not <code class="code-inline">dhcpcd</code>), so none of the installer script's dhcpcd-swapping logic is needed either — skipping the whole script avoids relying on any of its unverified behaviour.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">21</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Only actually starting the hotspot when needed</div>
+            <div class="step-subtitle">escea-wifi-connect-if-needed.sh</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p><code class="code-inline">wifi-connect</code> itself does <strong>not</strong> check for existing connectivity before seizing the WiFi radio — confirmed on real hardware, it unconditionally starts its own access point the instant it's invoked, even when a known network (a dealer's WiFi, or a phone hotspot in testing) would otherwise have reconnected a few seconds later.</p>
+          <div class="bug"><span class="bug-icon">✕</span> Without a check, this was racing ahead of NetworkManager's own reconnect on every boot and winning — making a unit "forget" a perfectly good known network every time it rebooted.</div>
+          <div class="code-block">if nm-online -q -x; then
+  logger -t escea-wifi-connect "Already connected - not starting hotspot"
+  exit 0
+fi
+exec /usr/local/sbin/wifi-connect --portal-ssid "Escea Kiosk"</div>
+          <p>The systemd service also waits on <code class="code-inline">network-online.target</code> first, giving NetworkManager a genuine chance to bring up Ethernet or reconnect before this script's own check even runs.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE G -->
+  <div class="phase" id="phase-g">
+    <div class="phase-header">
+      <span class="phase-num">PHASE G</span>
+      <span class="phase-title">Nightly Hygiene Reboot</span>
+      <span class="phase-desc">Memory/state cleanup — no longer the URL refresh mechanism</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">22</span>
+          <div class="step-title-wrap">
+            <div class="step-title">pkill chromium, then reboot — not reboot alone</div>
+            <div class="step-subtitle">/etc/cron.d/escea-nightly-reboot, 3am daily</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">0 3 * * * root /usr/bin/pkill -u escea chromium; sleep 5; /sbin/reboot</div>
+          <p>Confirmed on real hardware: a plain reboot while Chromium is still running doesn't give it time to shut down cleanly, which marks its profile "Crashed." On the next boot that can make Chromium try to restore whatever page was open before, instead of the URL it's actually launched with — even though the cache file itself is already correct by then.</p>
+          <div class="warn"><span class="warn-icon">⚠</span> A different fix was tried first — patching Chromium's profile <code class="code-inline">Preferences</code> file directly (<code class="code-inline">exit_type</code>/<code class="code-inline">exited_cleanly</code> via jq) plus <code class="code-inline">--disable-session-crashed-bubble</code>. It caused a worse regression: Chromium closing entirely about five minutes after launch. Fully reverted — the simple <code class="code-inline">pkill</code>-before-reboot approach is the one that's confirmed working.</div>
+          <p>This only covers the nightly reboot Escea itself controls — it doesn't help with a dealer just unplugging the unit, but that's a case this mechanism was never meant to solve.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE H -->
+  <div class="phase" id="phase-h">
+    <div class="phase-header">
+      <span class="phase-num">PHASE H</span>
+      <span class="phase-title">Build the Master Image</span>
+      <span class="phase-desc">This card is never booted, only cloned</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">23</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Flash the OS with Raspberry Pi Imager</div>
+            <div class="step-subtitle">Pi 5, 64-bit desktop image — not Lite</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Choose Raspberry Pi 5, Raspberry Pi OS (64-bit) desktop, and a scratch SD card. In Imager's advanced settings, load this kit's cloud-init config directly if your version supports it. Otherwise write the plain OS image first, then — before ever powering on — replace <code class="code-inline">user-data</code>, <code class="code-inline">network-config</code>, and <code class="code-inline">meta-data</code> on the boot partition with the kit's versions.</p>
+          <div class="warn"><span class="warn-icon">⚠</span> Writing erases the card. Double-check you've selected the right drive.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">24</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Do not power this card on</div>
+            <div class="step-subtitle">This is what makes cloning safe</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>The moment it boots, this specific physical Pi — whatever's plugged in on your bench right now — becomes personalized with its own real serial. You'd be cloning "one real unit's regenerated state," not a true blank slate.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">25</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Read the card into a master .img file</div>
+            <div class="step-subtitle">Win32DiskImager (Windows) or dd (Mac)</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p><strong>Windows:</strong> open Win32DiskImager as Administrator, select the correct drive letter, click <strong>Read</strong> (not Write).</p>
+          <p><strong>Mac:</strong></p>
+          <div class="code-block">diskutil unmountDisk /dev/diskN
+sudo dd if=/dev/rdiskN of=escea-kiosk-master-v1.img bs=4m status=progress</div>
+          <div class="note"><span class="note-icon">✓</span> Name it with a version number and bump <code class="code-inline">instance-id</code> in <code class="code-inline">meta-data</code> to match each time you rebuild — for your own tracking only, cloud-init doesn't enforce anything from it.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE I -->
+  <div class="phase" id="phase-i">
+    <div class="phase-header">
+      <span class="phase-num">PHASE I</span>
+      <span class="phase-title">Validate: Two-Card Pilot Test</span>
+      <span class="phase-desc">Before every full production run, and after every rebuild</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">26</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Flash two cards, boot both over Ethernet</div>
+            <div class="step-subtitle">Ethernet keeps WiFi Connect from firing during the test</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Use the same never-booted master image for both cards.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">27</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Compare identity across both units</div>
+            <div class="step-subtitle">Hostname, SSH keys, and machine-id should all differ</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">hostname
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+cat /etc/machine-id</div>
+          <div class="bug"><span class="bug-icon">✕</span> If any of these come back identical between the two units, personalization didn't actually run on one of them — check <code class="code-inline">journalctl -u escea-personalize.service</code> on the affected unit before shipping anything from that batch.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">28</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Confirm both check in to the backend</div>
+            <div class="step-subtitle">Each with its own distinct serial</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Should appear in the backend's check-in log with distinct serials within a couple of minutes of boot.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE J -->
+  <div class="phase" id="phase-j">
+    <div class="phase-header">
+      <span class="phase-num">PHASE J</span>
+      <span class="phase-title">Clone to Production Units</span>
+      <span class="phase-desc">One master image, every physical unit</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">29</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Write the master image with balenaEtcher</div>
+            <div class="step-subtitle">Etcher verifies each write — matters more here than the single read-once step</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Point Etcher at the golden <code class="code-inline">.img</code>, select the target card, flash. Repeat for every production card.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">30</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Power on each unit — no WiFi pre-loaded</div>
+            <div class="step-subtitle">Every card ships identical and blank on the network side</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Personalization and the first check-in happen automatically, within seconds of boot.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE K -->
+  <div class="phase" id="phase-k">
+    <div class="phase-header">
+      <span class="phase-num">PHASE K</span>
+      <span class="phase-title">Bench-Testing Toolkit</span>
+      <span class="phase-desc">Commands you'll actually reach for during setup</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">31</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Manage WiFi with nmcli</div>
+            <div class="step-subtitle">Bench networks aren't baked into the image either</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">nmcli connection show
+nmcli device wifi list
+sudo nmcli device wifi connect "SSID" password "..."
+sudo nmcli connection delete escea-guest</div>
+          <p>A network name with an apostrophe (e.g. "Jeppe's iPhone") won't delete reliably by name — use its UUID instead:</p>
+          <div class="code-block">sudo nmcli connection delete uuid &lt;uuid-from-connection-show&gt;</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">32</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Clear the SSH host-key warning</div>
+            <div class="step-subtitle">Expected every time personalization genuinely re-runs</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>SSH host keys regenerate by design on a genuine first boot. Reconnecting to the <em>same IP</em> a different unit previously used — common on a shared phone hotspot, where DHCP tends to hand out the same address repeatedly — triggers "REMOTE HOST IDENTIFICATION HAS CHANGED."</p>
+          <div class="code-block">ssh-keygen -R &lt;ip&gt;
+ssh escea@&lt;ip&gt;</div>
+          <p>On a real dealer network each unit typically gets its own distinct IP, so this specific warning is far less likely in the field. For a bench setup where it's a recurring annoyance, add a scoped exception to <code class="code-inline">~/.ssh/config</code>:</p>
+          <div class="code-block">Host 172.20.10.*
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+    LogLevel ERROR</div>
+          <div class="warn"><span class="warn-icon">⚠</span> Never widen that Host pattern beyond your own bench-testing range — it genuinely disables MITM protection.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">33</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Reset a bench unit back to virgin</div>
+            <div class="step-subtitle">Before reading it as a new master image</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">sudo pkill chromium
+sudo rm -rf /home/escea/.config/chromium /etc/escea-kiosk
+sudo rm -f /etc/escea-serial-marker /var/log/escea-kiosk-relaunch.log</div>
+          <p>Clears Chromium's whole profile (history, cookies, session-restore state, and the last-loaded URL that causes "it's caching the last page" symptoms), the check-in cache directory, the personalization marker, and the relaunch log.</p>
+          <div class="note"><span class="note-icon">✓</span> Shut down and read the card from here — don't reboot it again first, or you're re-personalizing this same physical Pi instead of capturing a true blank slate.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE L -->
+  <div class="phase" id="phase-l">
+    <div class="phase-header">
+      <span class="phase-num">PHASE L</span>
+      <span class="phase-title">What Ships to the Dealer</span>
+      <span class="phase-desc">No WiFi, no remote access — both by design</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">34</span>
+          <div class="step-title-wrap">
+            <div class="step-title">WiFi hotspot fallback, if the site has no Ethernet</div>
+            <div class="step-subtitle">Nothing technical for the dealer to configure</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>If there's no known network, the unit broadcasts an "Escea Kiosk" hotspot. The dealer connects their phone, picks their shop WiFi, enters the password — done. If the site has Ethernet, the unit just works with no configuration step at all.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">35</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Why there's no Raspberry Pi Connect</div>
+            <div class="step-subtitle">Evaluated, then deliberately dropped</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>It was in an earlier version of this design. Two real problems, not just cost: an auth key is single-use and tied to one specific device — the fleet's "one master image, many physical units" cloning strategy is fundamentally incompatible with baking one key into the image, since only the first unit to consume it would ever register. Working around that means minting a fresh key per device on demand via Connect's own organisation management API, which requires a paid Organisation account ($0.50/device/month).</p>
+          <div class="warn"><span class="warn-icon">⚠</span> Even solved, it's an ongoing per-device cost for a capability this fleet decided it doesn't need right now. If remote access becomes necessary later, a mesh VPN like Tailscale (free for small teams, unlimited devices) is worth revisiting instead of Connect.</div>
+          <p>Support for a deployed unit today means phone-guided troubleshooting or a physical visit/swap — worth knowing going in, not discovering later.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE M -->
+  <div class="phase" id="phase-m">
+    <div class="phase-header">
+      <span class="phase-num">PHASE M</span>
+      <span class="phase-title">Bench Registration &amp; Final QA</span>
+      <span class="phase-desc">Called "Phase G" internally in the backend/README — last step before shipping</span>
+    </div>
+    <div class="steps">
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">36</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Power on over Ethernet, confirm reachable</div>
+            <div class="step-subtitle">By its serial-derived hostname</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>An unregistered unit shows the backend's own "Select Retailer" page automatically — that's what <code class="code-inline">GET /api/config/&lt;serial&gt;</code> returns for a new serial.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">37</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Register on the unit's own touchscreen</div>
+            <div class="step-subtitle">Log in once, tap the dealer's name — done</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Log into the backend's admin page if prompted (or if there isn't already a valid 8-hour session), then tap the correct dealer's name directly on the unit. Loads the assigned site immediately — no reboot needed — and doubles as your final visual check before shipping. A static confirmation page exists as a fallback only if that last automatic step fails.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)">
+        <div class="step-header">
+          <span class="step-num">38</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Label and confirm before shipping</div>
+            <div class="step-subtitle">Only mark it ready once both are done</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Print the serial in large plain text on the case — a dealer needs to be able to read it aloud over the phone. A small QR code alongside it is worth adding for your own techs' benefit, though the plain-text serial stays primary since dealers can't scan anything over a call.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Known bugs box -->
+  <div class="bugbox">
+    <h3>Known Hardware Bugs — Don't Reintroduce These</h3>
+    <div class="bugbox-sub">Every one of these was found and fixed by testing on real Pi hardware, not in review. Quick-reference version of the details covered inline above.</div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">The personalization deadlock (Phase D)</div>
+      <div class="bugitem-fix">A blocking <code class="code-inline">systemctl start escea-checkin.service</code> at the end of <code class="code-inline">escea-personalize.sh</code> deadlocks against that service's own <code class="code-inline">After=</code> ordering. Fix: <code class="code-inline">systemctl start --no-block ...</code> — keep the <code class="code-inline">--no-block</code>.</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">Chromium closing itself minutes after a relaunch (Phase E)</div>
+      <div class="bugitem-fix">systemd's default KillMode kills every process in the service's cgroup the instant its short ExecStart exits — including the intentionally backgrounded kiosk relaunch. Fix: <code class="code-inline">KillMode=process</code> on escea-checkin.service.</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">Relaunch fails with "Missing X server or $DISPLAY" (Phase E)</div>
+      <div class="bugitem-fix">This Chromium build uses X11/XWayland even under the labwc Wayland compositor. A root-triggered relaunch has no session to inherit <code class="code-inline">$DISPLAY</code> from — set <code class="code-inline">DISPLAY=":0"</code> explicitly.</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">WiFi Connect "forgetting" a known network every reboot (Phase F)</div>
+      <div class="bugitem-fix">wifi-connect seizes the radio unconditionally, racing ahead of NetworkManager's own reconnect. Fix: gate it behind an explicit <code class="code-inline">nm-online -q -x</code> check first.</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">Chromium restoring the wrong page after nightly reboot (Phase G)</div>
+      <div class="bugitem-fix">A bare reboot doesn't let Chromium exit cleanly, marking its profile "Crashed" and risking session-restore overriding the cached URL. Fix: <code class="code-inline">pkill -u escea chromium</code>, wait, then reboot — not a direct profile patch (that caused a worse regression and was reverted).</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">Desktop wallpaper/taskbar flashing before Chromium appears (Phase C)</div>
+      <div class="bugitem-fix">A per-user <code class="code-inline">~/.config/labwc/autostart</code> override does not take effect on this build, confirmed by direct testing. Edit the system-wide <code class="code-inline">/etc/xdg/labwc/autostart</code> instead, with pcmanfm-pi/wf-panel-pi delayed 12s rather than removed.</div>
+    </div>
+
+    <div class="bugitem">
+      <div class="bugitem-title">wifi-connect binary won't execute at all on Pi 5 (Phase F)</div>
+      <div class="bugitem-fix">The project's own install script selects the 32-bit armhf release asset regardless of the host's real architecture. Fetch the linux-aarch64 asset directly from GitHub releases instead of trusting the installer's selection logic.</div>
+    </div>
+  </div>
+
+  <!-- Final checklist -->
+  <div class="checklist" style="margin-top: 24px;">
+    <h3>Rebuild Completion Checklist</h3>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Password hash replaced in assemble.py</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Backend base URL and Render env var confirmed to match</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>retailers.json has every dealer you'll assign</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>user-data regenerated via assemble.py</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Master card flashed and never booted</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Master image read into a versioned .img file</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Two-card pilot test passed (hostname/keys/machine-id differ)</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Production cards cloned with balenaEtcher</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Each unit registered to its retailer at the bench</div>
+    <div class="checklist-item" onclick="toggleCheck(this)"><div class="check-box"></div>Serial label attached to the case</div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Escea Internal · Kiosk Build Guide v3.0</span>
+  <span>Raspberry Pi 5 · cloud-init · Chromium Kiosk Mode</span>
+</footer>
+
+<script>
+  function toggleStep(el) { el.classList.toggle('open'); }
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    const box = el.querySelector('.check-box');
+    box.textContent = el.classList.contains('checked') ? '✓' : '';
+  }
+</script>
+
+</body>
+</html>

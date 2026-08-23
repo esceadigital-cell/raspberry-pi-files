@@ -1,0 +1,23 @@
+# /etc/cron.d/escea-nightly-reboot
+#
+# Hygiene reboot only - NOT the mechanism that refreshes the kiosk URL
+# anymore (escea-checkin.timer handles that independently, daily, without
+# needing a reboot). This just clears memory/state overnight, well outside
+# showroom hours.
+#
+# pkill chromium BEFORE rebooting, not just `reboot` directly - confirmed
+# on real hardware that a plain reboot while Chromium is still running
+# doesn't give it enough time to shut down cleanly, which marks its
+# profile "Crashed"; on the next boot that can make Chromium restore
+# whatever page was open before instead of the URL it's actually launched
+# with, even though the cache file itself is already correct by then.
+# Killing it first (and giving it a few seconds to actually exit) avoids
+# that - confirmed this exact sequence lands on the correct URL every
+# time, vs. a bare reboot which doesn't. Tried patching Chromium's profile
+# state directly instead (to also cover a dealer just unplugging the unit,
+# which this cron job obviously can't help with) - that caused a worse,
+# new problem (Chromium closing entirely a few minutes after launch), so
+# that approach was reverted. This only covers OUR OWN nightly reboot,
+# not a hard power loss, but it's the safe, confirmed-working fix for the
+# case we actually control.
+0 3 * * * root /usr/bin/pkill -u escea chromium; sleep 5; /sbin/reboot

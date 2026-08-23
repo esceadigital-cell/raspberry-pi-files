@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Escea Kiosk
+Exec=/bin/bash /home/escea/launch-kiosk.sh
+X-GNOME-Autostart-enabled=true

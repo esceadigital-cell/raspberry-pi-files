@@ -1,0 +1,47 @@
+[Unit]
+Description=Escea kiosk: ask backend for this unit's assigned URL
+After=network-online.target escea-personalize.service
+Wants=network-online.target
+# Wide enough to cover EVERY staggered OnBootSec trigger point in
+# escea-checkin.timer (0/1/3/7/15/30 min after boot) plus each one's own
+# internal Restart= retries below, all within one rolling window - without
+# ever hitting systemd's start-limit and being refused entirely part way
+# through. StartLimitBurst/IntervalSec count ALL starts of this unit
+# (timer-triggered AND Restart=-triggered) together, not separately - a
+# tight budget here was confirmed to silently block LATER staggered
+# attempts just because EARLIER failed attempts had already used it all up
+# within the same window, which would have made the staggered retries in
+# escea-checkin.timer pointless.
+StartLimitIntervalSec=1800
+StartLimitBurst=20
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/escea-checkin.sh
+# Don't let a hung network call block boot or pile up if the timer fires
+# again before a slow attempt finishes.
+TimeoutStartSec=30
+# A handful of quick retries right after each staggered trigger point (see
+# escea-checkin.timer) - covers "network-online.target fired but DNS wasn't
+# quite ready yet for a few seconds". The staggered OnBootSec points are
+# now the main defence against a genuinely slow reconnect; this is just the
+# fast, short-range smoothing on top of each one.
+Restart=on-failure
+RestartSec=10s
+# Confirmed on real hardware: this is the actual explanation for "Chromium
+# closes on its own shortly after boot/relaunch". This is a Type=oneshot
+# service whose ExecStart (escea-checkin.sh) finishes in a couple of
+# seconds - but when it relaunches the kiosk, it deliberately backgrounds
+# that relaunch (`... &`) so it survives past the script's own exit.
+# Systemd's DEFAULT KillMode (control-group) doesn't care about that: the
+# instant this service goes from active back to inactive, it kills EVERY
+# process still running in its cgroup, including that backgrounded
+# relaunch and the Chromium process it just spawned - almost immediately,
+# since ExecStart itself finishes so fast. That's why manual interactive
+# tests over SSH always worked fine (no service cgroup involved at all)
+# while the real automatic, timer-triggered relaunch kept silently dying.
+# KillMode=process tells systemd to only ever track/signal the one
+# process it explicitly launched (ExecStart), and leave any other
+# processes in the cgroup alone - which is exactly what a script that
+# intentionally spawns a long-lived background helper needs.
+KillMode=process

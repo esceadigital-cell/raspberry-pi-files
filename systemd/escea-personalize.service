@@ -1,0 +1,13 @@
+[Unit]
+Description=Escea kiosk: derive unique identity from hardware serial (idempotent)
+After=network-online.target
+Wants=network-online.target
+Before=escea-checkin.service lightdm.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/escea-personalize.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
