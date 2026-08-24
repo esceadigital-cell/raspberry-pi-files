@@ -144,6 +144,7 @@
       <span class="phase-title">New PC — Get the Software From Scratch</span>
       <span class="phase-desc">First time building on this machine — nothing installed yet</span>
     </div>
+    <div class="note" style="margin-bottom: 16px;"><span class="note-icon">✓</span> Every command in this phase runs in a regular terminal on your build PC (Windows/Mac/Linux) — the computer you're using to prepare the SD card. None of it touches a Raspberry Pi directly; the unit isn't even powered on yet.</div>
     <div class="steps">
 
       <div class="step open" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="true">
@@ -252,6 +253,7 @@ openssl passwd -6 'your-password'</div>
       <span class="phase-title">Quick Reference — Get a Unit Onto SSH-Capable WiFi</span>
       <span class="phase-desc">For a unit that's already booted but you can't SSH into it</span>
     </div>
+    <div class="note" style="margin-bottom: 16px;"><span class="note-icon">✓</span> Unlike Phase A, these commands are split across two different machines — each step below says which one. Steps 2–4 run <strong>on the unit itself</strong> (you need a keyboard on it, since SSH doesn't work yet); only the final <span class="code-inline">ssh</span> command, once the unit's reachable, runs <strong>on your own laptop</strong>.</div>
     <div class="steps">
 
       <div class="step open" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="true">
@@ -315,9 +317,11 @@ nmcli device wifi connect "&lt;SSID&gt;" password "&lt;password&gt;"</div>
           <span class="step-toggle">▼</span>
         </div>
         <div class="step-body">
-          <p>The new WiFi connection should come up within a few seconds without a reboot. If SSH still doesn't respond after that, reboot the unit:</p>
+          <p>The new WiFi connection should come up within a few seconds without a reboot. If SSH still doesn't respond after that, reboot the unit — still typed on the unit's own terminal, same as step 3:</p>
           <div class="code-block">sudo reboot</div>
-          <p>You should now be able to <span class="code-inline">ssh escea@&lt;ip&gt;</span> from your own machine, as long as both devices are on that same non-isolated network.</p>
+          <p>Once it's back up, switch to your own laptop for this next command — this is the one part of Phase B that doesn't run on the unit:</p>
+          <div class="code-block">ssh escea@&lt;ip&gt;</div>
+          <p>Works as long as both devices are on that same non-isolated network.</p>
           <div class="warn"><span class="warn-icon">⚠</span> If you've plugged this exact IP address into a different physical unit before (common on a shared bench hotspot), your laptop may refuse the connection with a "REMOTE HOST IDENTIFICATION HAS CHANGED" warning — that's IP reuse across units, not a real problem. Clear the stale entry with <span class="code-inline">ssh-keygen -R &lt;ip&gt;</span> and reconnect.</div>
         </div>
       </div>
