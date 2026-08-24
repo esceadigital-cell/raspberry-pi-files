@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Escea Kiosk Quickstart</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0d;
+    --surface: #1a1a17;
+    --surface2: #222220;
+    --border: #2e2e2a;
+    --accent: #e87d3a;
+    --accent-dim: #a3572a;
+    --text: #e8e6e0;
+    --text-dim: #8a8880;
+    --text-muted: #555550;
+    --green: #6db88a;
+    --red: #d96b6b;
+    --blue: #6b9fd9;
+    --yellow: #d9c46b;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Playfair Display', serif;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-weight: 300; line-height: 1.7; min-height: 100vh; }
+  header { border-bottom: 1px solid var(--border); padding: 48px 0 40px; background: linear-gradient(180deg, #161613 0%, var(--bg) 100%); }
+  .header-inner { max-width: 900px; margin: 0 auto; padding: 0 40px; display: flex; align-items: flex-start; gap: 24px; }
+  .logo-mark { width: 48px; height: 48px; background: var(--accent); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; margin-top: 4px; }
+  .logo-mark svg { width: 28px; height: 28px; fill: #fff; }
+  .header-text h1 { font-family: var(--serif); font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1.2; letter-spacing: -0.01em; }
+  .header-text p { color: var(--text-dim); font-size: 0.9rem; margin-top: 6px; letter-spacing: 0.02em; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; padding: 3px 10px; font-family: var(--mono); font-size: 0.72rem; color: var(--accent); margin-top: 10px; }
+  .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 40px 80px; }
+  .overview { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 40px; }
+  .overview-item { background: var(--surface); padding: 20px 24px; display: flex; flex-direction: column; gap: 4px; }
+  .overview-label { font-family: var(--mono); font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .overview-value { font-size: 0.95rem; color: var(--text); font-weight: 500; }
+  .toc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 56px; }
+  .toc h3 { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 12px; }
+  .toc ol { list-style: none; columns: 2; column-gap: 32px; }
+  .toc li { font-size: 0.82rem; margin-bottom: 6px; break-inside: avoid; }
+  .toc a { color: var(--text-dim); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .toc .letter { color: var(--accent); font-family: var(--mono); font-size: 0.72rem; margin-right: 4px; }
+  .phase { margin-bottom: 48px; scroll-margin-top: 20px; }
+  .phase-header { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .phase-num { font-family: var(--mono); font-size: 0.7rem; color: var(--accent); background: rgba(232, 125, 58, 0.1); border: 1px solid rgba(232, 125, 58, 0.25); border-radius: 4px; padding: 3px 8px; letter-spacing: 0.05em; flex-shrink: 0; }
+  .phase-title { font-family: var(--serif); font-size: 1.3rem; color: var(--text); font-weight: 700; }
+  .phase-desc { font-size: 0.85rem; color: var(--text-dim); margin-left: auto; text-align: right; max-width: 240px; line-height: 1.4; }
+  .steps { display: flex; flex-direction: column; gap: 4px; }
+  .step { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color 0.2s; }
+  .step:hover { border-color: #3e3e3a; }
+  .step-header { display: flex; align-items: flex-start; gap: 16px; padding: 18px 20px; cursor: pointer; user-select: none; }
+  .step-num { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); min-width: 26px; padding-top: 2px; }
+  .step-title-wrap { flex: 1; }
+  .step-title { font-size: 0.95rem; font-weight: 500; color: var(--text); line-height: 1.4; }
+  .step-subtitle { font-size: 0.8rem; color: var(--text-muted); margin-top: 2px; }
+  .step-toggle { color: var(--text-muted); font-size: 0.8rem; padding-top: 3px; transition: transform 0.2s; flex-shrink: 0; }
+  .step.open .step-toggle { transform: rotate(180deg); }
+  .step-body { display: none; padding: 0 20px 20px 62px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .step.open .step-body { display: block; }
+  .step-body p { font-size: 0.875rem; color: var(--text-dim); margin-bottom: 12px; line-height: 1.75; }
+  .step-body p:last-child { margin-bottom: 0; }
+  .code-block { background: #0a0a08; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 4px; padding: 14px 16px; margin: 12px 0; font-family: var(--mono); font-size: 0.78rem; color: #c8c6c0; white-space: pre; overflow-x: auto; line-height: 1.7; }
+  .code-inline { font-family: var(--mono); font-size: 0.8rem; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; padding: 1px 6px; color: var(--accent); }
+  .note { display: flex; gap: 10px; background: rgba(109, 184, 138, 0.07); border: 1px solid rgba(109, 184, 138, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #a8d4b8; line-height: 1.55; }
+  .note-icon { flex-shrink: 0; font-size: 1rem; }
+  .warn { display: flex; gap: 10px; background: rgba(217, 196, 107, 0.07); border: 1px solid rgba(217, 196, 107, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #c8b870; line-height: 1.55; }
+  .warn-icon { flex-shrink: 0; font-size: 1rem; }
+  .bug { display: flex; gap: 10px; background: rgba(217, 107, 107, 0.07); border: 1px solid rgba(217, 107, 107, 0.2); border-radius: 5px; padding: 12px 14px; margin: 12px 0; font-size: 0.82rem; color: #d99a9a; line-height: 1.55; }
+  .bug-icon { flex-shrink: 0; font-size: 1rem; }
+  .step-body ul, .step-body ol { padding-left: 18px; font-size: 0.875rem; color: var(--text-dim); margin: 10px 0; display: flex; flex-direction: column; gap: 6px; }
+  .step-body li strong { color: var(--text); font-weight: 500; }
+  .checklist { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 24px 28px; margin-top: 48px; }
+  .checklist h3 { font-family: var(--serif); font-size: 1.1rem; margin-bottom: 16px; color: var(--text); }
+  .checklist-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; color: var(--text-dim); cursor: pointer; transition: color 0.15s; }
+  .checklist-item:last-child { border-bottom: none; }
+  .checklist-item.checked { color: var(--text-muted); text-decoration: line-through; }
+  .check-box { width: 18px; height: 18px; border: 1px solid var(--border); border-radius: 3px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .checklist-item.checked .check-box { background: var(--green); border-color: var(--green); color: #fff; font-size: 0.7rem; }
+  footer { border-top: 1px solid var(--border); padding: 32px 40px; max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted); }
+  footer span { font-family: var(--mono); }
+  .step:focus-visible, .checklist-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .step-toggle, .step, .checklist-item, .check-box { transition: none; }
+  }
+  @media (max-width: 600px) {
+    .header-inner, main, footer { padding-left: 20px; padding-right: 20px; }
+    .overview { grid-template-columns: 1fr; }
+    .toc ol { columns: 1; }
+    .phase-desc { display: none; }
+    .step-body { padding-left: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    </div>
+    <div class="header-text">
+      <h1>Escea Kiosk Quickstart</h1>
+      <p>Fresh-PC software build, plus SSH-capable WiFi in a hurry</p>
+      <div class="badge">Internal Use Only · Quick Reference</div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="overview">
+    <div class="overview-item">
+      <span class="overview-label">Repo</span>
+      <span class="overview-value">github.com/esceadigital-cell/raspberry-pi-files</span>
+    </div>
+    <div class="overview-item">
+      <span class="overview-label">Build Tool</span>
+      <span class="overview-value">Raspberry Pi Imager</span>
+    </div>
+    <div class="overview-item">
+      <span class="overview-label">Full Reference</span>
+      <span class="overview-value">See the Fleet Build Guide for the "why"</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <h3>Contents</h3>
+    <ol>
+      <li><span class="letter">A</span><a href="#phase-a">New PC — Get the Software From Scratch</a></li>
+      <li><span class="letter">B</span><a href="#phase-b">Quick Reference — Get a Unit Onto SSH-Capable WiFi</a></li>
+    </ol>
+  </div>
+
+  <!-- PHASE A -->
+  <div class="phase" id="phase-a">
+    <div class="phase-header">
+      <span class="phase-num">PHASE A</span>
+      <span class="phase-title">New PC — Get the Software From Scratch</span>
+      <span class="phase-desc">First time building on this machine — nothing installed yet</span>
+    </div>
+    <div class="steps">
+
+      <div class="step open" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="true">
+        <div class="step-header">
+          <span class="step-num">01</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Install Raspberry Pi Imager</div>
+            <div class="step-subtitle">The official flashing tool — this is what writes the master SD card</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Download it from <span class="code-inline">raspberrypi.com/software</span> and install it like any other app (Windows/Mac/Linux all supported). You don't need anything else installed to flash a card — Imager handles the OS image and the cloud-init customisation both.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">02</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Install Git and clone the kit repo</div>
+            <div class="step-subtitle">Everything we've built lives here — scripts, systemd units, the assembler</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>If Git isn't already installed, grab it from <span class="code-inline">git-scm.com</span> (Windows/Mac) or your package manager (Linux). Then, in a terminal, clone the kit into a working folder:</p>
+          <div class="code-block">git clone https://github.com/esceadigital-cell/raspberry-pi-files.git
+cd raspberry-pi-files</div>
+          <p>This is the exact software running on every unit in the fleet today — nothing here needs to be written from scratch, only assembled and flashed.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">03</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Python 3 — needed to run the assembler</div>
+            <div class="step-subtitle">Check first, most machines already have it</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Check with <span class="code-inline">python3 --version</span>. If that fails, install Python 3 from <span class="code-inline">python.org</span> (Windows/Mac) or your package manager (Linux). No extra pip packages are needed — <span class="code-inline">assemble.py</span> only uses the standard library.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">04</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Set the login password hash, then run the assembler</div>
+            <div class="step-subtitle">The one placeholder that must be filled in before every real build</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Generate a password hash and paste it over <span class="code-inline">PASSWD_HASH_PLACEHOLDER</span> in <span class="code-inline">assemble.py</span>:</p>
+          <div class="code-block">mkpasswd -m yescrypt 'your-password'
+# or, if mkpasswd isn't available:
+openssl passwd -6 'your-password'</div>
+          <p>Then generate <span class="code-inline">user-data</span> from the source scripts:</p>
+          <div class="code-block">python3 assemble.py</div>
+          <div class="warn"><span class="warn-icon">⚠</span> Never hand-edit <span class="code-inline">user-data</span> directly — edit a file under <span class="code-inline">scripts/</span>, <span class="code-inline">systemd/</span>, or <span class="code-inline">cron/</span> instead and re-run the assembler. If the two ever disagree, the source files are the ones to trust.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">05</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Flash the card in Raspberry Pi Imager</div>
+            <div class="step-subtitle">Raspberry Pi 5, 64-bit desktop OS, custom cloud-init files</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Open Imager, choose <strong>Raspberry Pi 5</strong> as the device and <strong>Raspberry Pi OS (64-bit) — Desktop</strong> as the OS, and pick a blank SD card as the target.</p>
+          <p>Before writing, click the gear/advanced-options icon to load the custom cloud-init config — recent Imager versions let you point directly at this kit's <span class="code-inline">user-data</span>, <span class="code-inline">network-config</span>, and <span class="code-inline">meta-data</span> files. If your Imager version doesn't support that, write the OS plain first, then — before ever powering the card on — mount its boot partition and replace those same three files with the ones from this kit.</p>
+          <div name="dontboot" class="warn"><span class="warn-icon">⚠</span> Do not power this card on once the cloud-init files are in place. This is your master — it needs to stay virgin (never booted) so it can be cloned onto every production unit unmodified. Read it off as a <span class="code-inline">.img</span> file (Win32DiskImager on Windows, <span class="code-inline">dd</span> on Mac/Linux) and clone that image onto production cards with balenaEtcher instead of reusing this physical card.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">06</span>
+          <div class="step-title-wrap">
+            <div class="step-title">That's it — you can build from scratch on this machine now</div>
+            <div class="step-subtitle">Every future rebuild only needs steps 4–5 repeated</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Imager, Git, and Python only need installing once per machine. Any time the kit changes on GitHub, <span class="code-inline">git pull</span> inside the repo folder to pick up the latest scripts before re-running <span class="code-inline">assemble.py</span> and flashing a new master.</p>
+          <p>For the full reasoning behind every design decision here — why identity is derived per-serial, how check-in and the WiFi hotspot fallback work, the two-card pilot test, cloning to production, bench registration — see the companion Fleet Build Guide (<span class="code-inline">docs/build-guide.html</span> in this same repo).</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PHASE B -->
+  <div class="phase" id="phase-b">
+    <div class="phase-header">
+      <span class="phase-num">PHASE B</span>
+      <span class="phase-title">Quick Reference — Get a Unit Onto SSH-Capable WiFi</span>
+      <span class="phase-desc">For a unit that's already booted but you can't SSH into it</span>
+    </div>
+    <div class="steps">
+
+      <div class="step open" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="true">
+        <div class="step-header">
+          <span class="step-num">01</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Assume the unit is on escea-guest — SSH won't work there</div>
+            <div class="step-subtitle">Client isolation on that network blocks device-to-device connections</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>If a bench unit was set up on the office WiFi, it's most likely on <span class="code-inline">escea-guest</span> by default. That network isolates clients from each other, so you will not be able to SSH into the unit from your own laptop while it's on that network — even though the unit itself has internet access fine. This isn't a kiosk bug, it's how that WiFi is configured.</p>
+          <p>You need local access to the unit itself (monitor + keyboard, or the touchscreen) to switch it onto a different network first.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">02</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Kill Chromium to reach a terminal</div>
+            <div class="step-subtitle">The kiosk browser normally covers the whole screen</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>With a keyboard attached to the unit, open a terminal (if one's reachable) or drop to a TTY with <span class="code-inline">Ctrl+Alt+F2</span> and log in locally as <span class="code-inline">escea</span>, then run:</p>
+          <div class="code-block">pkill -f chromium</div>
+          <p>The <span class="code-inline">-f</span> flag matches on the full command line, which covers both the <span class="code-inline">chromium</span> and <span class="code-inline">chromium-browser</span> package names — worth using either way since which one's installed depends on the OS release the card was built from. This drops you to the desktop/taskbar (or, if the display already blanked, wakes it) — no need to worry about it relaunching mid-task, it only comes back on the next boot.</p>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">03</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Switch WiFi networks with nmcli</div>
+            <div class="step-subtitle">From a terminal on the unit itself (LXTerminal on the taskbar, or the TTY you're already in)</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>Check what it's currently connected to, and connect to something that allows SSH (a phone hotspot works well for bench testing):</p>
+          <div class="code-block">nmcli connection show
+nmcli device wifi list
+nmcli device wifi connect "&lt;SSID&gt;" password "&lt;password&gt;"</div>
+          <p>If <span class="code-inline">escea-guest</span> keeps auto-reconnecting and winning over the new network, remove it so it stops competing:</p>
+          <div class="code-block">nmcli connection delete "escea-guest"</div>
+          <div class="note"><span class="note-icon">✓</span> If a connection name contains an apostrophe or spaces, <span class="code-inline">nmcli connection delete</span> by name can fail to match — use <span class="code-inline">nmcli connection delete uuid &lt;uuid&gt;</span> instead (get the uuid from <span class="code-inline">nmcli connection show</span>).</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">04</span>
+          <div class="step-title-wrap">
+            <div class="step-title">Reboot if the new connection doesn't settle</div>
+            <div class="step-subtitle">Usually not needed — nmcli changes apply immediately</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>The new WiFi connection should come up within a few seconds without a reboot. If SSH still doesn't respond after that, reboot the unit:</p>
+          <div class="code-block">sudo reboot</div>
+          <p>You should now be able to <span class="code-inline">ssh escea@&lt;ip&gt;</span> from your own machine, as long as both devices are on that same non-isolated network.</p>
+          <div class="warn"><span class="warn-icon">⚠</span> If you've plugged this exact IP address into a different physical unit before (common on a shared bench hotspot), your laptop may refuse the connection with a "REMOTE HOST IDENTIFICATION HAS CHANGED" warning — that's IP reuse across units, not a real problem. Clear the stale entry with <span class="code-inline">ssh-keygen -R &lt;ip&gt;</span> and reconnect.</div>
+        </div>
+      </div>
+
+      <div class="step" onclick="toggleStep(this)" onkeydown="stepKey(event, this)" tabindex="0" role="button" aria-expanded="false">
+        <div class="step-header">
+          <span class="step-num">05</span>
+          <div class="step-title-wrap">
+            <div class="step-title">No network at all? Use the unit's own hotspot</div>
+            <div class="step-subtitle">Every unit falls back to broadcasting its own WiFi when it has no connection</div>
+          </div>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body">
+          <p>If the unit has no Ethernet and no known WiFi at all, it automatically starts broadcasting an open hotspot called <strong>"Escea Kiosk"</strong> — this is the same fallback a dealer uses on-site, and it works just as well for a technician on the bench.</p>
+          <p>From your phone or laptop, connect to that "Escea Kiosk" network. It should prompt you with a captive-portal page automatically (the same "pick a WiFi network" screen a dealer sees); if it doesn't pop up on its own, open a browser and it'll redirect you. Pick the network you actually want the unit on and enter its password there — the unit joins it within a few seconds and drops the hotspot on its own.</p>
+          <p>From that point, you're on a normal network with the unit and can SSH in directly, or go back to step 2/3 above if that network also turns out to block SSH.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="checklist">
+    <h3>Quick-Glance Summary</h3>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span>Fresh PC: install Imager, Git, Python 3 — one-time</div>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span><span class="code-inline" style="margin-right:6px;">git clone https://github.com/esceadigital-cell/raspberry-pi-files.git</span></div>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span>Set the password hash in assemble.py, run <span class="code-inline" style="margin:0 4px;">python3 assemble.py</span></div>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span>Flash with Raspberry Pi Imager, load the three cloud-init files, don't power it on</div>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span>Can't SSH? <span class="code-inline" style="margin:0 4px;">pkill -f chromium</span> → <span class="code-inline" style="margin:0 4px;">nmcli device wifi connect</span> → reboot if needed</div>
+    <div class="checklist-item" onclick="toggleCheck(this)" onkeydown="checkKey(event, this)" tabindex="0" role="checkbox" aria-checked="false"><span class="check-box"></span>No network at all? Join the unit's own "Escea Kiosk" hotspot from your phone</div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Escea Kiosk — Internal</span>
+  <span>Companion to the Fleet Build Guide</span>
+</footer>
+
+<script>
+  function toggleStep(el) {
+    el.classList.toggle('open');
+    el.setAttribute('aria-expanded', el.classList.contains('open'));
+  }
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+    const box = el.querySelector('.check-box');
+    const on = el.classList.contains('checked');
+    box.textContent = on ? '✓' : '';
+    el.setAttribute('aria-checked', on);
+  }
+  function stepKey(e, el) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleStep(el); }
+  }
+  function checkKey(e, el) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCheck(el); }
+  }
+</script>
+
+</body>
+</html>
