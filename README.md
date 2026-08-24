@@ -66,7 +66,7 @@ Also worth reviewing before your first real batch:
 
 - **Backend base URL** — `escea-checkin.sh` now defaults
   `ESCEA_BACKEND_BASE_URL` to the deployed test instance,
-  `https://kiosk-backend-test.onrender.com`. Worth double-checking that
+  `https://kiosk-backend-7fc0.onrender.com`. Worth double-checking that
   Render's own dashboard environment variables (not the local `.env`,
   which is `.gitignore`'d and likely never reaches Render at all) have
   `BASE_URL` set to that same public address — if Render is still serving

@@ -8,7 +8,7 @@
 # backend reaches the unit without anyone touching it.
 #
 # REAL BACKEND CONTRACT (escea-kiosk-backend, app.js - deployed test
-# instance at https://kiosk-backend-test.onrender.com):
+# instance at https://kiosk-backend-7fc0.onrender.com):
 #   GET ${BACKEND_BASE_URL}/api/config/<serial>
 #   Always returns HTTP 200 with { "url": "..." } - there is no error case
 #   for an unregistered serial. If the serial isn't in devices.json yet (or
@@ -51,7 +51,7 @@
 set -uo pipefail
 
 LOG_TAG="escea-checkin"
-BACKEND_BASE_URL="${ESCEA_BACKEND_BASE_URL:-https://kiosk-backend-test.onrender.com}"
+BACKEND_BASE_URL="${ESCEA_BACKEND_BASE_URL:-https://kiosk-backend-7fc0.onrender.com}"
 CACHE_DIR="/etc/escea-kiosk"
 URL_CACHE_FILE="${CACHE_DIR}/current-url"
 DEFAULT_URL="${BACKEND_BASE_URL}/register"

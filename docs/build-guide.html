@@ -245,7 +245,7 @@
           <span class="step-toggle">▼</span>
         </div>
         <div class="step-body">
-          <p>Defaults to the deployed test instance, <code class="code-inline">https://kiosk-backend-test.onrender.com</code>. Double-check Render's own dashboard environment variables (not the local <code class="code-inline">.env</code>, which is <code class="code-inline">.gitignore</code>'d and likely never reaches Render at all) have <code class="code-inline">BASE_URL</code> set to that same public address.</p>
+          <p>Defaults to the deployed test instance, <code class="code-inline">https://kiosk-backend-7fc0.onrender.com</code>. Double-check Render's own dashboard environment variables (not the local <code class="code-inline">.env</code>, which is <code class="code-inline">.gitignore</code>'d and likely never reaches Render at all) have <code class="code-inline">BASE_URL</code> set to that same public address.</p>
           <div class="bug"><span class="bug-icon">✕</span> If Render is still serving <code class="code-inline">BASE_URL=http://localhost:3000</code> internally, every <code class="code-inline">/register</code> link the backend generates points at a URL that doesn't exist from a Pi's perspective — silently breaking the whole registration flow. This has to be checked in Render's actual config, not from source code alone.</div>
         </div>
       </div>
